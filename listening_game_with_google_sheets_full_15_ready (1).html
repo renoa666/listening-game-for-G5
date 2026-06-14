@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WW6 Review 2 聽力小遊戲（完整15題可回傳）</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --line:#d9e2ef;
+  --primary:#2563eb; --ok:#15803d; --bad:#b91c1c; --okbg:#f0fdf4; --badbg:#fef2f2;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:1100px;margin:0 auto;padding:24px}
+.hero{background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff;border-radius:24px;padding:24px;box-shadow:0 10px 30px rgba(37,99,235,.18)}
+.hero h1{margin:0 0 8px;font-size:32px}
+.hero p{margin:0;opacity:.96}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0}
+button{border:none;border-radius:14px;padding:10px 16px;font-size:16px;font-weight:700;cursor:pointer}
+.primary{background:var(--primary);color:#fff}
+.secondary{background:#fff;color:var(--primary);border:1px solid var(--line)}
+.score{margin-left:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:700}
+.section{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 8px 20px rgba(15,23,42,.04)}
+.section h2{margin:0 0 6px}
+.hint{margin:0 0 12px;color:var(--muted)}
+.formRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.inputBox{display:flex;flex-direction:column;gap:6px}
+input[type=text]{padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:16px}
+.notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:12px 14px;margin-top:12px}
+.success{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:14px;padding:12px 14px;margin-top:12px;display:none}
+.error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:14px;padding:12px 14px;margin-top:12px;display:none}
+.q{padding-top:16px;margin-top:16px;border-top:1px dashed var(--line)}
+.q:first-of-type{border-top:none;padding-top:0;margin-top:0}
+.q h3{margin:0 0 8px;font-size:19px}
+.audioRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 10px}
+.mini{padding:8px 12px;font-size:14px;border-radius:12px}
+.script{display:none;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:10px 12px;margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.pic{min-height:96px;background:#fbfdff;border:1px solid var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:12px;text-align:center}
+.pic .emoji{font-size:34px}
+.pic small{color:var(--muted);margin-top:6px}
+.choices{display:grid;gap:10px;margin-top:10px}
+.choice{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.choice.correct{background:var(--okbg);border-color:#86efac}
+.choice.wrong{background:var(--badbg);border-color:#fecaca}
+.feedback{margin-top:10px;font-weight:700}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+.blank{display:inline-block;min-width:180px;border-bottom:2px solid #94a3b8;padding:2px 8px;margin:0 4px}
+.dragBank,.dropArea{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.token{padding:10px 14px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;cursor:grab;user-select:none}
+.drop{min-width:120px;min-height:46px;border:2px dashed #93c5fd;border-radius:14px;padding:8px 12px;display:flex;align-items:center;justify-content:center;background:#f8fbff}
+.drop.filled{border-style:solid;background:#eff6ff}
+.tf{display:flex;gap:10px;flex-wrap:wrap}
+.tf label{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff;display:flex;gap:8px;align-items:center}
+.footer{color:var(--muted);text-align:center;margin:30px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>WW6 Review 2 聽力小遊戲</h1>
+    <p>完整 15 題版。學生完成後可將姓名、班級、座號、分數與每題答案回傳到 Google Sheets。</p>
+  </div>
+
+  <div class="section">
+    <h2>作答資訊</h2>
+    <div class="formRow">
+      <div class="inputBox"><label for="studentName">姓名</label><input id="studentName" type="text" placeholder="請輸入姓名"></div>
+      <div class="inputBox"><label for="studentClass">班級</label><input id="studentClass" type="text" placeholder="例如 601"></div>
+      <div class="inputBox"><label for="studentSeat">座號</label><input id="studentSeat" type="text" placeholder="例如 12"></div>
+    </div>
+    <div class="notice">這份檔案已經填入你的 Apps Script 網址。學生按「送出到 Google Sheets」後，資料會進入試算表的 Responses 分頁。</div>
+    <div id="sendSuccess" class="success">已成功送出到 Google Sheets。</div>
+    <div id="sendError" class="error">送出失敗，請檢查 Apps Script 是否已正確部署。</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="primary" onclick="checkAll()">提交全部答案</button>
+    <button class="secondary" onclick="resetGame()">重新開始</button>
+    <button class="secondary" onclick="toggleScripts()">顯示 / 隱藏聽力文字</button>
+    <button class="primary" onclick="submitToSheet()">送出到 Google Sheets</button>
+    <div class="score" id="scoreBox">目前分數：0 / 15</div>
+  </div>
+
+  <div class="section">
+    <h2>第一大題｜聽音選圖</h2>
+    <p class="hint">內容取自 Track 58。</p>
+    <div class="q" data-qid="1" data-answer="C">
+      <h3>1. Which picture is it?</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak('water bottle')">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">water bottle</div>
+      <div class="cards">
+        <label class="pic choice"><input type="radio" name="q1" value="A"><div><div class="emoji">☂️</div><small>A. umbrella</small></div></label>
+        <label class="pic choice"><input type="radio" name="q1" value="B"><div><div class="emoji">📱</div><small>B. smartphone</small></div></label>
+        <label class="pic choice"><input type="radio" name="q1" value="C"><div><div class="emoji">🧴</div><small>C. water bottle</small></div></label>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="q" data-qid="2" data-answer="C">
+      <h3>2. Which picture is it?</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak('glasses')">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">glasses</div>
+      <div class="cards">
+        <label class="pic choice"><input type="radio" name="q2" value="A"><div><div class="emoji">🔑</div><small>A. key</small></div></label>
+        <label class="pic choice"><input type="radio" name="q2" value="B"><div><div class="emoji">🧦</div><small>B. socks</small></div></label>
+        <label class="pic choice"><input type="radio" name="q2" value="C"><div><div class="emoji">👓</div><small>C. glasses</small></div></label>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="q" data-qid="3" data-answer="A">
+      <h3>3. Which picture is it?</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak('tee shirt')">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">T-shirt</div>
+      <div class="cards">
+        <label class="pic choice"><input type="radio" name="q3" value="A"><div><div class="emoji">👕</div><small>A. T-shirt</small></div></label>
+        <label class="pic choice"><input type="radio" name="q3" value="B"><div><div class="emoji">👗</div><small>B. dress</small></div></label>
+        <label class="pic choice"><input type="radio" name="q3" value="C"><div><div class="emoji">🧥</div><small>C. jacket</small></div></label>
+      </div><div class="feedback"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>第二大題｜聽句子選答案（完成句子）</h2>
+    <p class="hint">內容改寫自 Track 61 與 Track 62。</p>
+    <div class="q" data-qid="4" data-answer="B">
+      <h3>4. The <span class="blank"></span> is five hundred and fifty dollars.</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak('The skirt is five hundred and fifty dollars.')">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">The skirt is five hundred and fifty dollars.</div>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="q4" value="A">dress</label>
+        <label class="choice"><input type="radio" name="q4" value="B">skirt</label>
+        <label class="choice"><input type="radio" name="q4" value="C">jacket</label>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="q" data-qid="5" data-answer="A">
+      <h3>5. They’re <span class="blank"></span> glasses.</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak(&quot;They are Grandma's glasses.&quot;)">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">They’re Grandma’s glasses.</div>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="q5" value="A">Grandma’s</label>
+        <label class="choice"><input type="radio" name="q5" value="B">Leo’s</label>
+        <label class="choice"><input type="radio" name="q5" value="C">Sarah’s</label>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="q" data-qid="6" data-answer="B">
+      <h3>6. They’re <span class="blank"></span> dollars.</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak('They are four hundred and thirty dollars.')">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">They’re four hundred and thirty dollars.</div>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="q6" value="A">790</label>
+        <label class="choice"><input type="radio" name="q6" value="B">430</label>
+        <label class="choice"><input type="radio" name="q6" value="C">350</label>
+      </div><div class="feedback"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>第三大題｜聽完拖曳配對（句子重組）</h2>
+    <p class="hint">內容來自 Track 60 與 Track 63。</p>
+    <div class="q dragq" data-qid="7" data-answer='["The skirt","three hundred and fifty dollars"]'>
+      <h3>7. 重組句子</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak('The skirt is three hundred and fifty dollars.')">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">The skirt is three hundred and fifty dollars.</div>
+      <div class="dropArea">
+        <div class="drop" ondragover="allowDrop(event)" ondrop="drop(event,this)">拖到這裡</div><div>is</div>
+        <div class="drop" ondragover="allowDrop(event)" ondrop="drop(event,this)">拖到這裡</div>
+      </div>
+      <div class="dragBank">
+        <div class="token" draggable="true" ondragstart="drag(event)" id="t71">three hundred and fifty dollars</div>
+        <div class="token" draggable="true" ondragstart="drag(event)" id="t72">The skirt</div>
+        <div class="token" draggable="true" ondragstart="drag(event)" id="t73">Sam’s umbrella</div>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="q dragq" data-qid="8" data-answer='["They are Rita’s","new sneakers"]'>
+      <h3>8. 重組句子</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak(&quot;They are Rita's new sneakers.&quot;)">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">They’re Rita’s new sneakers.</div>
+      <div class="dropArea">
+        <div class="drop" ondragover="allowDrop(event)" ondrop="drop(event,this)">拖到這裡</div>
+        <div class="drop" ondragover="allowDrop(event)" ondrop="drop(event,this)">拖到這裡</div>
+      </div>
+      <div class="dragBank">
+        <div class="token" draggable="true" ondragstart="drag(event)" id="t81">new sneakers</div>
+        <div class="token" draggable="true" ondragstart="drag(event)" id="t82">They are Rita’s</div>
+        <div class="token" draggable="true" ondragstart="drag(event)" id="t83">three hundred dollars</div>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="q dragq" data-qid="9" data-answer='["his jacket","on the chair"]'>
+      <h3>9. 重組句子</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak('His jacket is on the chair.')">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">His jacket is on the chair.</div>
+      <div class="dropArea">
+        <div class="drop" ondragover="allowDrop(event)" ondrop="drop(event,this)">拖到這裡</div><div>is</div>
+        <div class="drop" ondragover="allowDrop(event)" ondrop="drop(event,this)">拖到這裡</div>
+      </div>
+      <div class="dragBank">
+        <div class="token" draggable="true" ondragstart="drag(event)" id="t91">under the bed</div>
+        <div class="token" draggable="true" ondragstart="drag(event)" id="t92">his jacket</div>
+        <div class="token" draggable="true" ondragstart="drag(event)" id="t93">on the chair</div>
+      </div><div class="feedback"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>第四大題｜聽對話完成選擇題</h2>
+    <p class="hint">內容取自 Track 62 與 Track 63。</p>
+    <div class="q" data-qid="10" data-answer="C">
+      <h3>10. How much is the water bottle?</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak('How much is the water bottle?')">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">How much is the water bottle?</div>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="q10" value="A">It’s Jack’s water bottle.</label>
+        <label class="choice"><input type="radio" name="q10" value="B">They’re two hundred and thirty dollars.</label>
+        <label class="choice"><input type="radio" name="q10" value="C">It’s two hundred and sixty dollars.</label>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="q" data-qid="11" data-answer="A">
+      <h3>11. Whose dress is it?</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak('Whose dress is it?')">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">Whose dress is it?</div>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="q11" value="A">It’s Tina’s dress.</label>
+        <label class="choice"><input type="radio" name="q11" value="B">The dress is three hundred dollars.</label>
+        <label class="choice"><input type="radio" name="q11" value="C">I need a new dress.</label>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="q" data-qid="12" data-answer="B">
+      <h3>12. It’s Friday. How much is the watch?</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak(&quot;Today is my dad's birthday. I want to buy this watch for him. How much is it? It is three hundred dollars, but you are lucky. It is Friday. You can get it for two hundred dollars only today.&quot;)">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">A: Today is my dad’s birthday. I want to buy this watch for him. How much is it? B: It’s three hundred dollars, but you’re lucky. It’s Friday. You can get it for two hundred dollars only today.</div>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="q12" value="A">It’s three hundred dollars.</label>
+        <label class="choice"><input type="radio" name="q12" value="B">It’s two hundred dollars.</label>
+        <label class="choice"><input type="radio" name="q12" value="C">It’s five hundred dollars.</label>
+      </div><div class="feedback"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>第五大題｜聽音判斷對錯</h2>
+    <p class="hint">內容取自 Track 59。</p>
+    <div class="q" data-qid="13" data-answer="X">
+      <h3>13. The jacket is six hundred and seventy-two dollars.</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak('How much is the jacket? It is six hundred and seventy-two dollars.')">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">A: How much is the jacket? B: It’s six hundred and seventy-two dollars.</div>
+      <div class="tf">
+        <label><input type="radio" name="q13" value="O"> O</label>
+        <label><input type="radio" name="q13" value="X"> X</label>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="q" data-qid="14" data-answer="O">
+      <h3>14. It’s Daisy’s new dress. It’s four hundred dollars.</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak(&quot;It is Daisy's new dress. It is four hundred dollars.&quot;)">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">It’s Daisy’s new dress. It’s four hundred dollars.</div>
+      <div class="tf">
+        <label><input type="radio" name="q14" value="O"> O</label>
+        <label><input type="radio" name="q14" value="X"> X</label>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="q" data-qid="15" data-answer="O">
+      <h3>15. Is this Pete’s water bottle? No, it’s not. It’s Polly’s water bottle.</h3>
+      <div class="audioRow"><button class="primary mini" onclick="speak(&quot;Is this Pete's water bottle? No, it is not. It is Polly's water bottle.&quot;)">▶ 播放</button><button class="secondary mini" onclick="toggleScript(this)">文字</button></div>
+      <div class="script">A: Is this Pete’s water bottle? B: No, it’s not. It’s Polly’s water bottle.</div>
+      <div class="tf">
+        <label><input type="radio" name="q15" value="O"> O</label>
+        <label><input type="radio" name="q15" value="X"> X</label>
+      </div><div class="feedback"></div>
+    </div>
+  </div>
+
+  <div class="footer">完整 15 題版，可直接給學生反覆操作，也可送出到 Google Sheets。</div>
+</div>
+
+<script>
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw7t1x3ElPuLrRT10z7CCxK1X90MANtmyBkr7UztJHtFbVQzqHCaoGlT-KN0M5s80LV/exec";
+let scriptsVisible = false;
+function speak(text){ const u = new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.88; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+function toggleScript(btn){ const box = btn.parentElement.nextElementSibling; box.style.display = box.style.display === 'block' ? 'none' : 'block'; }
+function toggleScripts(){ scriptsVisible = !scriptsVisible; document.querySelectorAll('.script').forEach(s=>s.style.display = scriptsVisible ? 'block' : 'none'); }
+function clearChoiceClasses(q){ q.querySelectorAll('.choice').forEach(c=>c.classList.remove('correct','wrong')); }
+function checkRadioQuestion(q){ const answer=q.dataset.answer; const checked=q.querySelector('input[type="radio"]:checked'); const fb=q.querySelector('.feedback'); clearChoiceClasses(q); if(!checked){ fb.textContent='這題還沒作答。'; fb.className='feedback bad'; return 0; } const selectedLabel=checked.closest('label'); if(checked.value===answer){ fb.textContent='答對了。'; fb.className='feedback ok'; if(selectedLabel) selectedLabel.classList.add('correct'); return 1; } else { fb.textContent='答錯了，再試一次。'; fb.className='feedback bad'; if(selectedLabel) selectedLabel.classList.add('wrong'); const right=q.querySelector('input[value="'+answer+'"]'); if(right&&right.closest('label')) right.closest('label').classList.add('correct'); return 0; } }
+function checkDragQuestion(q){ const ans=JSON.parse(q.dataset.answer); const drops=q.querySelectorAll('.drop'); const fb=q.querySelector('.feedback'); let ok=true; drops.forEach((d,i)=>{ if((d.dataset.value||'').trim()!==ans[i].trim()) ok=false; }); if(ok){ fb.textContent='答對了。'; fb.className='feedback ok'; return 1; } fb.textContent='答錯了，再試一次。'; fb.className='feedback bad'; return 0; }
+function checkAll(){ let score=0; document.querySelectorAll('.q').forEach(q=>{ if(q.classList.contains('dragq')) score+=checkDragQuestion(q); else score+=checkRadioQuestion(q); }); document.getElementById('scoreBox').textContent='目前分數：'+score+' / 15'; return score; }
+function resetGame(){ speechSynthesis.cancel(); document.querySelectorAll('input[type="radio"]').forEach(i=>i.checked=false); document.querySelectorAll('.feedback').forEach(f=>{f.textContent=''; f.className='feedback';}); document.querySelectorAll('.choice').forEach(c=>c.classList.remove('correct','wrong')); document.querySelectorAll('.drop').forEach(d=>{ d.textContent='拖到這裡'; d.dataset.value=''; d.classList.remove('filled'); }); document.querySelectorAll('.token').forEach(t=>{ const bank=t.closest('.q').querySelector('.dragBank'); bank.appendChild(t); }); document.getElementById('scoreBox').textContent='目前分數：0 / 15'; document.getElementById('sendSuccess').style.display='none'; document.getElementById('sendError').style.display='none'; }
+function drag(ev){ ev.dataTransfer.setData('text', ev.target.id); }
+function allowDrop(ev){ ev.preventDefault(); }
+function drop(ev, el){ ev.preventDefault(); const id=ev.dataTransfer.getData('text'); const node=document.getElementById(id); if(!node||el.querySelector('.token')) return; el.innerHTML=''; el.appendChild(node); el.dataset.value=node.textContent; el.classList.add('filled'); }
+function collectAnswers(){ const result={}; document.querySelectorAll('.q').forEach(q=>{ const qid=q.dataset.qid; if(q.classList.contains('dragq')){ const vals=Array.from(q.querySelectorAll('.drop')).map(d=>d.dataset.value||''); result['q'+qid]=vals.join(' | '); } else { const checked=q.querySelector('input[type="radio"]:checked'); result['q'+qid]=checked ? checked.value : ''; } result['q'+qid+'_correct']=q.dataset.answer; }); return result; }
+async function submitToSheet(){ document.getElementById('sendSuccess').style.display='none'; document.getElementById('sendError').style.display='none'; const name=document.getElementById('studentName').value.trim(); const studentClass=document.getElementById('studentClass').value.trim(); const seat=document.getElementById('studentSeat').value.trim(); if(!name||!studentClass){ alert('請先填寫姓名與班級。'); return; } const score=checkAll(); const payload={ timestamp:new Date().toLocaleString('zh-TW',{hour12:false}), name, class:studentClass, seat, score, total:15, answers:collectAnswers(), userAgent:navigator.userAgent }; try{ await fetch(GAS_WEB_APP_URL,{ method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) }); document.getElementById('sendSuccess').style.display='block'; }catch(err){ document.getElementById('sendError').style.display='block'; } }
+</script>
+</body>
+</html>
